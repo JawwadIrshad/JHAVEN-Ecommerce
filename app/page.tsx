@@ -30,7 +30,7 @@ export default function Page() {
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-full">
-                <Link href="/products">Explore products <ArrowRight className="size-4" /></Link>
+                <Link href="/products">Explore products </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="rounded-full">
                 <Link href="/products?deals=true">View today&apos;s deals</Link>
