@@ -110,7 +110,6 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         <Button asChild size="sm" className="mt-2 w-full gap-1.5">
           <Link href={`/product/${product.slug}`}>
             View Deal
-            <ExternalLink className="size-3.5" />
           </Link>
         </Button>
       </div>
