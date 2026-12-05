@@ -78,7 +78,7 @@ Depending on available product assets, JHAVEN can support:
 
 The architecture is designed so products without 3D models still have a polished visual experience.
 
----
+----
 
 ### 🤖 JHAVEN AI Shopping Assistant
 
