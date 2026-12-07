@@ -25,7 +25,7 @@ The platform provides a centralized shopping experience where users can:
 - Save products to a wishlist
 - Compare multiple products
 - Interact with an AI Shopping Assistant
-- Explore supported products through interactive 3D experiences
+- Explore supported products through interactive 3D experience
 - Continue purchases through external affiliate retailers
 
 JHAVEN is built with scalability in mind so the current demo catalog can later be replaced with real affiliate APIs, product feeds, databases, and AI services.
