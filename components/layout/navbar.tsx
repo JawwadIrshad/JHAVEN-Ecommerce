@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { ChevronDown, Search, Heart, GitCompareArrows, Sparkles, Zap } from "lucide-react"
+import { ChevronDown, Search, Heart, GitCompareArrows, Sparkles, Zap, ShoppingCart } from "lucide-react"
 import { motion, AnimatePresence } from "motion/react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -17,7 +17,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-  const { wishlist, compare, openAssistant } = useStore()
+  const { wishlist, compare, cart, openAssistant } = useStore()
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -138,6 +138,24 @@ export function Navbar() {
                 {wishlist.length > 0 && <CountBadge value={wishlist.length} />}
               </Link>
             </Button>
+
+          <Button
+          asChild
+          variant="ghost"
+          size="icon"
+          className="relative rounded-full"
+          aria-label={`Shopping cart with ${cart.reduce((total, item) => total + item.quantity, 0)} items`}
+        >
+          <Link href="/cart">
+            <ShoppingCart className="size-5" />
+            {cart.length > 0 && (
+              <CountBadge
+                value={cart.reduce((total, item) => total + item.quantity, 0)}
+              />
+            )}
+          </Link>
+        </Button>
+
 
             <ThemeToggle />
           </div>
