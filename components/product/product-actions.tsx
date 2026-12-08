@@ -17,22 +17,28 @@ export function ProductActions({
 }: ProductActionsProps) {
   const [quantity, setQuantity] = useState(1)
 
-  const {
-    addToCart,
-    toggleWishlist,
-    toggleCompare,
-    isWishlisted,
-    isComparing,
-    cart,
-  } = useStore()
+    const {
+  cart,
+  addToCart,
+  updateCartQuantity,
+  toggleWishlist,
+  toggleCompare,
+  isWishlisted,
+  isComparing,
+} = useStore()
+
 
   const wished = isWishlisted(productId)
   const comparing = isComparing(productId)
   const cartItem = cart.find((item) => item.productId === productId)
 
-  function handleAddToCart() {
-    addToCart(productId, quantity)
-  }
+    function handleAddToCart() {
+        updateCartQuantity(productId, quantity)
+
+    if (!cartItem) {
+        addToCart(productId, quantity)
+    }
+    }
 
   return (
     <div className="mt-6 space-y-4">

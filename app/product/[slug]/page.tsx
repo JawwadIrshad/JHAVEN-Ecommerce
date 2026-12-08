@@ -6,6 +6,7 @@ import { getCategoryName } from "@/data/categories"
 import { formatPrice } from "@/lib/format"
 import { ProductViewer } from "@/components/product/product-viewer"
 import { ProductGrid } from "@/components/product/product-grid"
+import { ProductActions } from "@/components/product/product-actions"
 import { RatingStars } from "@/components/product/rating-stars"
 import { Button } from "@/components/ui/button"
 
@@ -33,6 +34,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <div className="mt-1 flex flex-wrap items-end justify-between gap-4"><div><span className="font-display text-3xl font-bold">{formatPrice(best.price)}</span>{product.originalPrice > best.price && <span className="ml-2 text-sm text-muted-foreground line-through">{formatPrice(product.originalPrice)}</span>}<p className="mt-1 text-sm">at <b>{best.store}</b> · {best.shipping}</p></div><Button asChild size="lg" className="rounded-full"><a href={best.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer">View deal</a></Button></div>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3 text-sm"><div className="rounded-xl border border-border p-3"><Truck className="mb-2 size-5 text-brand" />Compare shipping</div><div className="rounded-xl border border-border p-3"><ShieldCheck className="mb-2 size-5 text-brand" />External checkout</div></div>
+          <ProductActions productId={product.id} productName={product.name}/>
         </div>
       </div>
 
