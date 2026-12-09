@@ -215,12 +215,10 @@ export default function CartPage() {
             </div>
           </div>
 
-          <Button
-            type="button"
-            disabled
-            className="mt-6 w-full rounded-full"
-          >
-            Checkout coming soon
+          <Button asChild className="w-full">
+            <Link href="/checkout">
+              Proceed to Checkout
+            </Link>
           </Button>
 
           <p className="mt-3 text-center text-xs text-muted-foreground">
