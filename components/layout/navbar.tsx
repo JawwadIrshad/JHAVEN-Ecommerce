@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { ChevronDown, Search, Heart, GitCompareArrows, Sparkles, Zap, ShoppingCart,ArrowLeft } from "lucide-react"
+import { ChevronDown, Search, Heart, GitCompareArrows, Sparkles, Zap, ShoppingCart,ArrowLeft,ArrowRight } from "lucide-react"
 import { motion, AnimatePresence } from "motion/react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -72,6 +72,17 @@ export function Navbar() {
             title="Go back"
           >
             <ArrowLeft className="size-6" />
+          </Button>
+
+            <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => router.forward()}
+            className="rounded-full"
+            aria-label="Go forward"
+            title="Go forward"
+          >
+            <ArrowRight className="size-6" />
           </Button>
 
           <MobileMenu />
