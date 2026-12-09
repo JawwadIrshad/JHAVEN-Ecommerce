@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { ChevronDown, Search, Heart, GitCompareArrows, Sparkles, Zap, ShoppingCart } from "lucide-react"
+import { ChevronDown, Search, Heart, GitCompareArrows, Sparkles, Zap, ShoppingCart,ArrowLeft } from "lucide-react"
 import { motion, AnimatePresence } from "motion/react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -14,6 +15,7 @@ import { SearchDialog } from "@/components/layout/search-dialog"
 import { useStore } from "@/components/providers/store-provider"
 
 export function Navbar() {
+  const router = useRouter()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -48,10 +50,10 @@ export function Navbar() {
 
   return (
     <>
-      <div className="flex items-center justify-center gap-2 bg-foreground px-4 py-1.5 text-center text-xs font-medium text-background">
+      {/* <div className="flex items-center justify-center gap-2 bg-foreground px-4 py-1.5 text-center text-xs font-medium text-background">
         <Zap className="size-3.5 text-deal" />
         Demo marketplace · Compare sample offers across multiple stores
-      </div>
+      </div> */}
 
       <header
         className={cn(
@@ -60,6 +62,18 @@ export function Navbar() {
         )}
       >
         <nav className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
+
+            <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => router.back()}
+            className="rounded-full"
+            aria-label="Go back"
+            title="Go back"
+          >
+            <ArrowLeft className="size-6" />
+          </Button>
+
           <MobileMenu />
 
           <Link href="/" className="flex items-center gap-1.5 font-display text-2xl font-bold tracking-tight">
@@ -105,6 +119,7 @@ export function Navbar() {
                 ⌘K
               </kbd>
             </Button>
+
             <Button
               variant="ghost"
               size="icon"
