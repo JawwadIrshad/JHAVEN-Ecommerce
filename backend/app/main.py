@@ -1,5 +1,6 @@
 
 from fastapi import FastAPI
+from app.api.v1.router import api_router
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
@@ -7,6 +8,8 @@ app = FastAPI(
     description="Backend API for the JHAVEN Ecommerce platform",
     version="1.0.0",
 )
+
+app.include_router(api_router, prefix="/api/v1")
 
 # Development CORS configuration
 app.add_middleware(
