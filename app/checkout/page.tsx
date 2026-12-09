@@ -17,14 +17,17 @@ export default function CheckoutPage() {
   const { cart } = useStore()
 
   const [customer, setCustomer] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    address: "",
-    city: "",
-    postalCode: "",
-  })
+  name: "",
+  email: "",
+  phoneCountryCode: "+92",
+  phoneNumber: "",
+  address: "",
+  city: "",
+  postalCode: "",
+})
 
+  const [missingFields, setMissingFields] = useState<string[]>([])
+  const [validationMessage, setValidationMessage] = useState("")
   const [paymentMethod, setPaymentMethod] = useState("cod")
   const [submitting, setSubmitting] = useState(false)
 
@@ -56,36 +59,58 @@ export default function CheckoutPage() {
     }))
   }
 
-  function handlePlaceOrder(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+function handlePlaceOrder(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault()
 
-    if (cartProducts.length === 0) {
-      return
-    }
+  const fields = [
+    { key: "name", label: "Full name" },
+    { key: "email", label: "Email address" },
+    { key: "phoneNumber", label: "Phone number" },
+    { key: "address", label: "Street address" },
+    { key: "city", label: "City" },
+  ]
 
-    setSubmitting(true)
+  const missing = fields
+    .filter(({ key }) => !customer[key as keyof typeof customer].trim())
+    .map(({ label }) => label)
 
-    // Checkout UI only. Order submission and database
-    // integration will be implemented in the backend stage.
-    const order = {
-      customer,
-      paymentMethod,
-      items: cartProducts.map((item) => ({
-        productId: item.product.id,
-        name: item.product.name,
-        quantity: item.quantity,
-        price: item.price,
-      })),
-      subtotal,
-      shipping,
-      total,
-      createdAt: new Date().toISOString(),
-    }
-
-    sessionStorage.setItem("jhaven:pending-order", JSON.stringify(order))
-
-    router.push("/checkout/confirmation")
+  if (missing.length > 0) {
+    setMissingFields(missing)
+    setValidationMessage("Please complete the following required fields:")
+    return
   }
+
+  if (cartProducts.length === 0) {
+    setValidationMessage("Your cart is empty. Please add a product first.")
+    return
+  }
+
+  setMissingFields([])
+  setValidationMessage("")
+  setSubmitting(true)
+
+  const order = {
+    customer: {
+      ...customer,
+      phone: `${customer.phoneCountryCode}${customer.phoneNumber}`,
+    },
+    paymentMethod,
+    items: cartProducts.map((item) => ({
+      productId: item.product.id,
+      name: item.product.name,
+      quantity: item.quantity,
+      price: item.price,
+    })),
+    subtotal,
+    shipping,
+    total,
+    createdAt: new Date().toISOString(),
+  }
+
+  sessionStorage.setItem("jhaven:pending-order", JSON.stringify(order))
+
+  router.push("/checkout/confirmation")
+}
 
   if (cartProducts.length === 0) {
     return (
@@ -125,6 +150,23 @@ export default function CheckoutPage() {
       >
         <div className="space-y-8">
           <section className="rounded-xl border p-6">
+
+            {validationMessage && (
+            <div
+                role="alert"
+                className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
+            >
+                <p className="font-semibold">{validationMessage}</p>
+
+                {missingFields.length > 0 && (
+                <ul className="mt-2 list-inside list-disc space-y-1">
+                    {missingFields.map((field) => (
+                    <li key={field}>{field} is required</li>
+                    ))}
+                </ul>
+                )}
+            </div>
+            )}
             <h2 className="mb-5 text-xl font-semibold">
               Customer Information
             </h2>
@@ -147,14 +189,37 @@ export default function CheckoutPage() {
                 className="rounded-lg border bg-background px-4 py-3"
               />
 
-              <input
-                required
+            <div className="grid grid-cols-[120px_1fr] gap-3 sm:col-span-2">
+            <select
+                value={customer.phoneCountryCode}
+                onChange={(e) =>
+                updateCustomer("phoneCountryCode", e.target.value)
+                }
+                className="rounded-lg border bg-background px-3 py-3"
+                aria-label="Country calling code"
+            >
+                <option value="+92">🇵🇰 +92</option>
+                <option value="+1">🇺🇸 +1</option>
+                <option value="+44">🇬🇧 +44</option>
+                <option value="+971">🇦🇪 +971</option>
+                <option value="+966">🇸🇦 +966</option>
+                <option value="+91">🇮🇳 +91</option>
+                <option value="+61">🇦🇺 +61</option>
+                <option value="+49">🇩🇪 +49</option>
+                <option value="+33">🇫🇷 +33</option>
+                <option value="+81">🇯🇵 +81</option>
+            </select>
+
+            <input
                 type="tel"
                 placeholder="Phone number"
-                value={customer.phone}
-                onChange={(e) => updateCustomer("phone", e.target.value)}
-                className="rounded-lg border bg-background px-4 py-3 sm:col-span-2"
-              />
+                value={customer.phoneNumber}
+                onChange={(e) =>
+                updateCustomer("phoneNumber", e.target.value)
+                }
+                className="min-w-0 rounded-lg border bg-background px-4 py-3"
+            />
+            </div>
             </div>
           </section>
 
@@ -190,27 +255,50 @@ export default function CheckoutPage() {
             </div>
           </section>
 
-          <section className="rounded-xl border p-6">
+            <section className="rounded-xl border p-6">
             <h2 className="mb-5 text-xl font-semibold">Payment Method</h2>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4">
-              <input
-                type="radio"
-                name="payment"
-                value="cod"
-                checked={paymentMethod === "cod"}
-                onChange={(e) => setPaymentMethod(e.target.value)}
-                className="mt-1"
-              />
+            <div className="space-y-3">
+                <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4">
+                <input
+                    type="radio"
+                    name="payment"
+                    value="cod"
+                    checked={paymentMethod === "cod"}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                    className="mt-1"
+                />
 
-              <div>
-                <p className="font-medium">Cash on Delivery (COD)</p>
-                <p className="text-sm text-muted-foreground">
-                  Pay when your order is delivered.
-                </p>
-              </div>
-            </label>
-          </section>
+                <div>
+                    <p className="font-medium">Cash on Delivery</p>
+                    <p className="text-sm text-muted-foreground">
+                    Pay when your order is delivered.
+                    </p>
+                </div>
+                </label>
+
+                <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4">
+                <input
+                    type="radio"
+                    name="payment"
+                    value="card"
+                    checked={paymentMethod === "card"}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                    className="mt-1"
+                />
+
+                <div>
+                    <p className="font-medium">Credit / Debit Card</p>
+                    <p className="text-sm text-muted-foreground">
+                    Pay securely using your payment card.
+                    </p>
+                    <p className="mt-2 text-xs text-muted-foreground">
+                    Online card payment will be available after payment gateway integration.
+                    </p>
+                </div>
+                </label>
+            </div>
+            </section>
         </div>
 
         <aside className="h-fit rounded-xl border p-6">

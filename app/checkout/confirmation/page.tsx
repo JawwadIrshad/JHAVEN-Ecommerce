@@ -131,8 +131,10 @@ export default function ConfirmationPage() {
           <div className="rounded-xl border p-4">
             <p className="font-semibold">Payment Method</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              {order.paymentMethod === "cod"
-                ? "Cash on Delivery"
+            {order.paymentMethod === "cod"
+            ? "Cash on Delivery"
+            : order.paymentMethod === "card"
+                ? "Credit / Debit Card"
                 : order.paymentMethod}
             </p>
           </div>
