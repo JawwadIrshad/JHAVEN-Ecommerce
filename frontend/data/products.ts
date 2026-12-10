@@ -580,4 +580,8 @@ export const getStores = () =>
   Array.from(new Set(products.flatMap((p) => p.offers.map((o) => o.store)))).sort()
 
 export const lowestOffer = (product: Product) =>
-  product.offers.reduce((min, o) => (o.price < min.price ? o : min), product.offers[0])
+  product.offers.length > 0
+    ? product.offers.reduce((min, offer) =>
+        offer.price < min.price ? offer : min
+      )
+    : undefined

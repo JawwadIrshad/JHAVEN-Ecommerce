@@ -39,7 +39,7 @@ export default function CheckoutPage() {
       return {
         ...item,
         product,
-        price: lowestOffer(product).price,
+       price: lowestOffer(product)?.price ?? product.price,
       }
     })
     .filter((item) => item !== null)

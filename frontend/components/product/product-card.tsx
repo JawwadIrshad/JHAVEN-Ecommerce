@@ -92,19 +92,25 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         </div>
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-          <div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-lg font-semibold text-foreground">{formatPrice(offer.price)}</span>
-              {product.originalPrice > offer.price && (
-                <span className="text-sm text-muted-foreground line-through">
-                  {formatPrice(product.originalPrice)}
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              at {offer.store} · {product.offers.length} stores
-            </p>
+        <div>
+          <div className="flex items-baseline gap-2">
+            <span className="text-lg font-semibold text-foreground">
+              {formatPrice(offer?.price ?? product.price)}
+            </span>
+
+            {product.originalPrice > (offer?.price ?? product.price) && (
+              <span className="text-sm text-muted-foreground line-through">
+                {formatPrice(product.originalPrice)}
+              </span>
+            )}
           </div>
+
+          <p className="text-xs text-muted-foreground">
+            {offer
+              ? `at ${offer.store} · ${product.offers.length} stores`
+              : "Store offers not available"}
+          </p>
+        </div>
         </div>
 
         <Button asChild size="sm" className="mt-2 w-full gap-1.5">

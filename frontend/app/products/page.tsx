@@ -3,8 +3,7 @@
 import { Suspense, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { SlidersHorizontal, X } from "lucide-react"
-import { products, getBrands, getStores } from "@/data/products"
-import { categories } from "@/data/categories"
+import { useCatalog } from "@/components/providers/catalog-provider"
 import { filterProducts, sortProducts, SORT_LABELS } from "@/lib/query"
 import type { SortOption } from "@/lib/types"
 import { ProductGrid } from "@/components/product/product-grid"
@@ -27,9 +26,17 @@ function ProductsContent() {
   const [category, setCategory] = useState(initialCategory)
   const [subcategory, setSubcategory] = useState(initialSubcategory)
   const [brand, setBrand] = useState("")
+  const { products, categories, loading } = useCatalog()
   const [store, setStore] = useState("")
   const [sort, setSort] = useState<SortOption>(initialSort)
   const [filtersOpen, setFiltersOpen] = useState(false)
+
+  const brands = [...new Set(products.map((p) => p.brand).filter(Boolean))].sort()
+
+const stores = [
+  ...new Set(products.flatMap((p) => p.offers.map((offer) => offer.store))),
+].sort()
+
 
   const selectedCategory = categories.find((c) => c.id === category)
   const result = useMemo(() => {
@@ -42,7 +49,7 @@ function ProductsContent() {
       minDiscount: dealsOnly ? 1 : undefined,
     })
     return sortProducts(list, sort)
-  }, [search, category, subcategory, brand, store, sort, dealsOnly])
+  }, [products, search, category, subcategory, brand, store, sort, dealsOnly])
 
   const clear = () => { setSearch(""); setCategory(""); setSubcategory(""); setBrand(""); setStore(""); setSort("recommended") }
 
@@ -51,7 +58,9 @@ function ProductsContent() {
       <div className="mb-8">
         <p className="text-sm font-medium text-brand">JHAVEN Catalog</p>
         <h1 className="font-display text-3xl font-bold sm:text-4xl">{dealsOnly ? "Today’s deals" : selectedCategory?.name || "All products"}</h1>
-        <p className="mt-2 text-muted-foreground">{result.length} products available in the demo catalog.</p>
+        <p className="mt-2 text-muted-foreground">
+        {loading ? "Updating catalog..." : `${result.length} products available.`}
+</p>
       </div>
 
       <div className="mb-6 flex flex-col gap-3 lg:flex-row">
@@ -69,8 +78,8 @@ function ProductsContent() {
           <div className="mb-4 flex items-center justify-between"><h2 className="font-display font-semibold">Filters</h2><Button variant="ghost" size="sm" onClick={clear}><X className="size-4" /> Clear</Button></div>
           <Filter label="Category" value={category} onChange={(v) => { setCategory(v); setSubcategory("") }} options={categories.map((c) => [c.id, c.name])} />
           {selectedCategory && <Filter label="Subcategory" value={subcategory} onChange={setSubcategory} options={selectedCategory.subcategories.map((s) => [s.id, s.name])} />}
-          <Filter label="Brand" value={brand} onChange={setBrand} options={getBrands().map((b) => [b, b])} />
-          <Filter label="Store" value={store} onChange={setStore} options={getStores().map((s) => [s, s])} />
+          <Filter label="Brand" value={brand} onChange={setBrand} options={brands.map((b) => [b, b])} />
+          <Filter label="Store" value={store} onChange={setStore} options={stores.map((s) => [s, s])} />
         </aside>
         <ProductGrid products={result} />
       </div>

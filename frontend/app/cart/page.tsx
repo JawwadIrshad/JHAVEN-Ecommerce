@@ -38,8 +38,8 @@ export default function CartPage() {
       return {
         ...item,
         product,
-        price: offer.price,
-        lineTotal: offer.price * item.quantity,
+        price: offer?.price ?? product.price,
+        lineTotal: (offer?.price ?? product.price) * item.quantity,
       }
     })
     .filter((item) => item !== null)

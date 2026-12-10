@@ -111,7 +111,7 @@ export function SearchDialog({
                 <p className="truncate text-sm font-medium">{p.name}</p>
                 <p className="text-xs text-muted-foreground">{p.brand}</p>
               </div>
-              <span className="text-sm font-semibold">{formatPrice(lowestOffer(p).price)}</span>
+              <span className="text-sm font-semibold">{formatPrice(lowestOffer(p)?.price ?? p.price)}</span>
             </Link>
           ))}
 
@@ -134,7 +134,7 @@ export function SearchDialog({
                     <p className="truncate text-sm font-medium">{p.name}</p>
                     <p className="text-xs text-muted-foreground">{p.brand}</p>
                   </div>
-                  <span className="text-sm font-semibold">{formatPrice(lowestOffer(p).price)}</span>
+                  <span className="text-sm font-semibold">{formatPrice(lowestOffer(p)?.price ?? p.price)}</span>
                 </Link>
               ))}
             </div>

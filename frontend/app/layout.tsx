@@ -4,6 +4,7 @@ import { Inter, Space_Grotesk } from 'next/font/google'
 import { ThemeProvider } from '@/components/providers/theme-provider'
 import { StoreProvider } from '@/components/providers/store-provider'
 import { SiteChrome } from '@/components/layout/site-chrome'
+import { CatalogProvider } from '@/components/providers/catalog-provider'
 import './globals.css'
 
 const inter = Inter({
@@ -57,9 +58,11 @@ export default function RootLayout({
     >
       <body className="antialiased">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-          <StoreProvider>
+        <StoreProvider>
+          <CatalogProvider>
             <SiteChrome>{children}</SiteChrome>
-          </StoreProvider>
+          </CatalogProvider>
+        </StoreProvider>
         </ThemeProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

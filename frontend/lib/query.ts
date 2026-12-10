@@ -1,9 +1,12 @@
+
 import type { Product, ProductFilters, SortOption } from "@/lib/types"
 import { lowestOffer } from "@/data/products"
 
-// Pure, UI-agnostic filtering + sorting over a Product[].
-// Used by the listing page so the same logic can run on the server or client.
+// Use the catalog price when a product has no store offers.
+const getProductPrice = (product: Product) =>
+  lowestOffer(product)?.price ?? product.price
 
+// Pure, UI-agnostic filtering + sorting over a Product[].
 export function filterProducts(input: Product[], filters: ProductFilters): Product[] {
   const {
     search,
@@ -28,8 +31,8 @@ export function filterProducts(input: Product[], filters: ProductFilters): Produ
     if (subcategory && p.subcategory !== subcategory) return false
     if (brands?.length && !brands.includes(p.brand)) return false
     if (stores?.length && !p.offers.some((o) => stores.includes(o.store))) return false
-    if (typeof minPrice === "number" && lowestOffer(p).price < minPrice) return false
-    if (typeof maxPrice === "number" && lowestOffer(p).price > maxPrice) return false
+    if (typeof minPrice === "number" && getProductPrice(p) < minPrice) return false
+    if (typeof maxPrice === "number" && getProductPrice(p) > maxPrice) return false
     if (typeof minRating === "number" && p.rating < minRating) return false
     if (typeof minDiscount === "number" && p.discount < minDiscount) return false
     return true
@@ -38,11 +41,12 @@ export function filterProducts(input: Product[], filters: ProductFilters): Produ
 
 export function sortProducts(input: Product[], sort: SortOption = "recommended"): Product[] {
   const list = [...input]
+
   switch (sort) {
     case "price-asc":
-      return list.sort((a, b) => lowestOffer(a).price - lowestOffer(b).price)
+      return list.sort((a, b) => getProductPrice(a) - getProductPrice(b))
     case "price-desc":
-      return list.sort((a, b) => lowestOffer(b).price - lowestOffer(a).price)
+      return list.sort((a, b) => getProductPrice(b) - getProductPrice(a))
     case "rating":
       return list.sort((a, b) => b.rating - a.rating)
     case "discount":
@@ -50,12 +54,12 @@ export function sortProducts(input: Product[], sort: SortOption = "recommended")
     case "newest":
       return list.sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
     default:
-      // recommended: featured + rating * review weighting
-      return list.sort((a, b) => {
-        const score = (p: Product) =>
-          (p.featured ? 1000 : 0) + p.rating * 100 + Math.log10(p.reviewCount + 1) * 10
-        return score(b) - score(a)
-      })
+      const score = (p: Product) =>
+        (p.featured ? 1000 : 0) +
+        p.rating * 100 +
+        Math.log10(p.reviewCount + 1) * 10
+
+      return list.sort((a, b) => score(b) - score(a))
   }
 }
 

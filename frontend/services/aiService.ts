@@ -38,6 +38,11 @@ const num = (s: string, re: RegExp) => {
   return m ? Number(m[1]) : undefined
 }
 
+function getProductPrice(product: Product): number {
+  return lowestOffer(product)?.price ?? product.price
+}
+
+
 function scoreProduct(p: Product, tokens: string[]) {
   const hay = `${p.name} ${p.brand} ${p.category} ${p.subcategory} ${p.description} ${p.features.join(" ")}`.toLowerCase()
   return tokens.reduce((score, t) => (hay.includes(t) ? score + 1 : score), 0)
@@ -89,7 +94,9 @@ function localRespond(prompt: string, catalog: Product[]): AssistantResult {
   // Build a candidate list
   let candidates = [...catalog]
   if (matchedCategory) candidates = candidates.filter((p) => p.category === matchedCategory.id)
-  if (budget !== undefined) candidates = candidates.filter((p) => lowestOffer(p).price <= budget)
+ if (budget !== undefined) {
+  candidates = candidates.filter((p) => getProductPrice(p) <= budget)
+}
 
   const ranked = candidates
     .map((p) => ({ p, s: scoreProduct(p, tokens) }))
@@ -97,7 +104,7 @@ function localRespond(prompt: string, catalog: Product[]): AssistantResult {
 
   // Cheapest / deal intent
   if (q.includes("cheap") || q.includes("deal") || q.includes("discount")) {
-    ranked.sort((a, b) => lowestOffer(a.p).price - lowestOffer(b.p).price)
+    ranked.sort((a, b) => getProductPrice(a.p) - getProductPrice(b.p))
   }
 
   const picks = ranked
@@ -111,9 +118,12 @@ function localRespond(prompt: string, catalog: Product[]): AssistantResult {
     if (budget !== undefined) parts.push(`under ${formatPrice(budget)}`)
     const desc = parts.length ? ` ${parts.join(" ")}` : ""
     const best = picks[0]
+    const bestOffer = lowestOffer(best)
+    const bestPrice = getProductPrice(best)
+
     return {
       content:
-        `Here are some great picks${desc}. My top recommendation is the ${best.name} by ${best.brand} — ${best.shortDescription} The best current price is ${formatPrice(lowestOffer(best).price)} at ${lowestOffer(best).store}.`,
+        `Here are some great picks${desc}. My top recommendation is the ${best.name} by ${best.brand} — ${best.shortDescription} The current catalog price is ${formatPrice(bestPrice)}${bestOffer ? ` at ${bestOffer.store}` : ""}.`,
       products: picks,
     }
   }
