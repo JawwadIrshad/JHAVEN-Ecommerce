@@ -1,5 +1,5 @@
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -17,9 +17,12 @@ from app.core.security import (
     hash_reset_token,
     hash_password,
     verify_password,
+    generate_email_verification_token,
+    hash_email_verification_token,
 )
 
 from app.models.password_reset_token import PasswordResetToken
+from app.models.email_verification_token import EmailVerificationToken
 from app.schemas.auth import PasswordResetRequest
 from app.db.session import get_db
 from app.models.user import User
@@ -31,6 +34,10 @@ from app.schemas.auth import (
     UserResponse,
     ProfileUpdateRequest,
     ChangePasswordRequest,
+    PasswordResetRequest,
+    PasswordResetConfirmRequest,
+    EmailVerificationRequest,
+    EmailVerificationConfirmRequest,
 )
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -91,10 +98,22 @@ async def register(
     try:
         await db.flush()
 
+        # Generate an email verification token
+        now = datetime.now(timezone.utc)
+        raw_token = generate_email_verification_token()
+
+        verification_token = EmailVerificationToken(
+            user_id=user.id,
+            token_hash=hash_email_verification_token(raw_token),
+            expires_at=now + timedelta(hours=24),
+        )
+
+        db.add(verification_token)
+
+        # Preserve the existing registration session behavior for now
         auth_response = await create_user_session(user, db)
 
         await db.commit()
-        await db.refresh(user)
 
     except IntegrityError:
         await db.rollback()
@@ -367,3 +386,190 @@ async def forgot_password(
     response["development_token"] = raw_token
 
     return response
+
+
+
+@router.post("/reset-password")
+async def reset_password(
+    request: PasswordResetConfirmRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    token_hash = hash_reset_token(request.token)
+
+    result = await db.execute(
+        select(PasswordResetToken).where(
+            PasswordResetToken.token_hash == token_hash,
+            PasswordResetToken.used_at.is_(None),
+            PasswordResetToken.expires_at > datetime.now(timezone.utc),
+        )
+    )
+
+    reset_record = result.scalar_one_or_none()
+
+    if reset_record is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid, expired, or already used reset token.",
+        )
+
+    result = await db.execute(
+        select(User).where(User.id == reset_record.user_id)
+    )
+    user = result.scalar_one_or_none()
+
+    if user is None or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password reset is unavailable for this account.",
+        )
+
+    user.hashed_password = hash_password(request.new_password)
+
+    now = datetime.now(timezone.utc)
+
+    reset_record.used_at = now
+
+    # Invalidate every other outstanding reset token for this user.
+    await db.execute(
+        update(PasswordResetToken)
+        .where(
+            PasswordResetToken.user_id == user.id,
+            PasswordResetToken.id != reset_record.id,
+            PasswordResetToken.used_at.is_(None),
+        )
+        .values(used_at=now)
+    )
+
+    # Revoke all active login sessions.
+    await db.execute(
+        update(UserSession)
+        .where(
+            UserSession.user_id == user.id,
+            UserSession.revoked_at.is_(None),
+        )
+        .values(revoked_at=now)
+    )
+
+    await db.commit()
+
+    return {
+        "message": "Password reset successfully. Please log in with your new password."
+    }
+
+
+
+@router.post("/verify-email")
+async def verify_email(
+    token_data: EmailVerificationConfirmRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    # Hash the token received from the user
+    token_hash = hash_email_verification_token(token_data.token)
+
+    result = await db.execute(
+        select(EmailVerificationToken)
+        .where(EmailVerificationToken.token_hash == token_hash)
+        .with_for_update()
+    )
+
+    verification_token = result.scalar_one_or_none()
+
+    if verification_token is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired verification token.",
+        )
+
+    now = datetime.now(timezone.utc)
+
+    if (
+        verification_token.used_at is not None
+        or verification_token.expires_at <= now
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired verification token.",
+        )
+
+    user_result = await db.execute(
+        select(User).where(User.id == verification_token.user_id)
+    )
+    user = user_result.scalar_one_or_none()
+
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired verification token.",
+        )
+
+    # Verify the user's email
+    user.is_verified = True
+    verification_token.used_at = now
+
+    # Invalidate any other outstanding verification tokens
+    await db.execute(
+        update(EmailVerificationToken)
+        .where(
+            EmailVerificationToken.user_id == user.id,
+            EmailVerificationToken.id != verification_token.id,
+            EmailVerificationToken.used_at.is_(None),
+        )
+        .values(used_at=now)
+    )
+
+    await db.commit()
+
+    return {
+        "message": "Email verified successfully."
+    }
+
+
+
+@router.post("/resend-verification")
+async def resend_verification(
+    request: EmailVerificationRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    email = str(request.email).lower()
+
+    result = await db.execute(
+        select(User).where(User.email == email)
+    )
+    user = result.scalar_one_or_none()
+
+    # Use the same response for unknown or already verified accounts.
+    if user is None or user.is_verified or not user.is_active:
+        return {
+            "message": "If your account requires verification, instructions will be sent."
+        }
+
+    now = datetime.now(timezone.utc)
+
+    # Invalidate previous unused verification tokens.
+    await db.execute(
+        update(EmailVerificationToken)
+        .where(
+            EmailVerificationToken.user_id == user.id,
+            EmailVerificationToken.used_at.is_(None),
+        )
+        .values(used_at=now)
+    )
+
+    # Generate a new verification token.
+    raw_token = generate_email_verification_token()
+
+    verification_token = EmailVerificationToken(
+        user_id=user.id,
+        token_hash=hash_email_verification_token(raw_token),
+        expires_at=now + timedelta(hours=24),
+    )
+
+    db.add(verification_token)
+    await db.commit()
+
+    # Temporary development response.
+    # Remove development_token when email delivery is implemented.
+    return {
+        "message": "Verification token generated successfully.",
+        "development_token": raw_token,
+    }
