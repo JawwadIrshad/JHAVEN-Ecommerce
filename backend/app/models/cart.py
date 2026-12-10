@@ -1,7 +1,14 @@
+
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, UniqueConstraint, func
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -51,6 +58,10 @@ class CartItem(Base):
             "cart_id",
             "product_id",
             name="uq_cart_item_product",
+        ),
+        CheckConstraint(
+            "quantity >= 1",
+            name="ck_cart_item_quantity_positive",
         ),
     )
 

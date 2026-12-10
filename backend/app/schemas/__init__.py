@@ -8,6 +8,13 @@ from app.schemas.product import (
     ProductUpdate,
     ProductResponse,
 )
+from app.schemas.cart import (
+    CartItemAdd,
+    CartItemUpdate,
+    CartItemResponse,
+    CartProductResponse,
+    CartResponse,
+)
 
 __all__ = [
     "CategoryCreate",
@@ -16,4 +23,9 @@ __all__ = [
     "ProductCreate",
     "ProductUpdate",
     "ProductResponse",
+    "CartItemAdd",
+    "CartItemUpdate",
+    "CartItemResponse",
+    "CartProductResponse",
+    "CartResponse",
 ]

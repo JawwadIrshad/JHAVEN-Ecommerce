@@ -14,6 +14,7 @@ export interface Offer {
 
 export interface Product {
   id: string
+  databaseId?: string
   slug: string
   name: string
   brand: string
