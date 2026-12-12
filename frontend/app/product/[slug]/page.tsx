@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import { ExternalLink, ShieldCheck, Truck, Sparkles } from "lucide-react"
-import { getProductBySlug, getRelated, lowestOffer, products } from "@/data/products"
-import { getCategoryName } from "@/data/categories"
+import {lowestOffer } from "@/data/products"
+import { getCatalog } from "@/lib/api"
 import { formatPrice } from "@/lib/format"
 import { ProductViewer } from "@/components/product/product-viewer"
 import { ProductGrid } from "@/components/product/product-grid"
@@ -10,19 +10,41 @@ import { ProductActions } from "@/components/product/product-actions"
 import { RatingStars } from "@/components/product/rating-stars"
 import { Button } from "@/components/ui/button"
 
-export function generateStaticParams() { return products.map((p) => ({ slug: p.slug })) }
 
-export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProductPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
   const { slug } = await params
-  const product = getProductBySlug(slug)
+
+  const catalog = await getCatalog()
+
+  const product = catalog.products.find(
+    (item) => item.slug === slug
+  )
+
   if (!product) notFound()
- const best = lowestOffer(product)
+
+  const best = lowestOffer(product)
   const currentPrice = best?.price ?? product.price
-  const related = getRelated(product, 4)
+
+  const related = catalog.products
+    .filter(
+      (item) =>
+        item.category === product.category &&
+        item.id !== product.id
+    )
+    .slice(0, 4)
+
+  const categoryName =
+    catalog.categories.find(
+      (category) => category.id === product.category
+    )?.name ?? "Products"
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-6 text-sm text-muted-foreground"><Link href="/products" className="hover:text-brand">Products</Link> / <Link href={`/products?category=${product.category}`} className="hover:text-brand">{getCategoryName(product.category)}</Link> / {product.name}</div>
+      <div className="mb-6 text-sm text-muted-foreground"><Link href="/products" className="hover:text-brand">Products</Link> / <Link href={`/products?category=${product.category}`} className="hover:text-brand">{categoryName}</Link> / {product.name}</div>
       <div className="grid gap-9 lg:grid-cols-2">
         <ProductViewer product={product} />
         <div className="flex flex-col justify-center">
@@ -141,6 +163,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     retailer homepages.
   </p>
 </section>
+
+{related.length > 0 && (
+  <section className="mt-16">
+    <h2 className="font-display text-2xl font-semibold">
+      Related products
+    </h2>
+
+    <div className="mt-6">
+      <ProductGrid products={related} />
+    </div>
+  </section>
+)}
     </div>
   )
 }
