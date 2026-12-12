@@ -4,14 +4,19 @@ import Link from "next/link"
 import Image from "next/image"
 import { X, GitCompareArrows } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
-import { getProductById } from "@/data/products"
+import { useCatalog } from "@/components/providers/catalog-provider"
 import { Button } from "@/components/ui/button"
 import { useStore } from "@/components/providers/store-provider"
 
 export function CompareBar() {
   const { compare, removeCompare, clearCompare, ready } = useStore()
-
-  const items = ready ? compare.map(getProductById).filter(Boolean) : []
+  const { products } = useCatalog()
+  const items = ready
+  ? compare.flatMap((id) => {
+      const product = products.find((p) => p.id === id)
+      return product ? [product] : []
+    })
+  : []
   const show = items.length > 0
 
   return (

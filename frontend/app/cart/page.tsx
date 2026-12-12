@@ -6,7 +6,8 @@ import Link from "next/link"
 import { ShoppingBag, Trash2, Minus, Plus, ArrowRight } from "lucide-react"
 
 import { useStore } from "@/components/providers/store-provider"
-import { getProductById, lowestOffer } from "@/data/products"
+import { lowestOffer } from "@/data/products"
+import { useCatalog } from "@/components/providers/catalog-provider"
 import { formatPrice } from "@/lib/format"
 import { Button } from "@/components/ui/button"
 
@@ -19,6 +20,8 @@ export default function CartPage() {
     clearCart,
   } = useStore()
 
+  const { products } = useCatalog()
+
   if (!ready) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-20 text-center">
@@ -29,7 +32,7 @@ export default function CartPage() {
 
   const cartItems = cart
     .map((item) => {
-      const product = getProductById(item.productId)
+      const product = products.find((p) => p.id === item.productId)
 
       if (!product) return null
 

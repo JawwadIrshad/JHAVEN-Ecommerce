@@ -4,14 +4,16 @@
 import Image from "next/image"
 import Link from "next/link"
 import { ExternalLink, GitCompareArrows } from "lucide-react"
-import { products, lowestOffer } from "@/data/products"
+import { lowestOffer } from "@/data/products"
+import { useCatalog } from "@/components/providers/catalog-provider"
 import { formatPrice } from "@/lib/format"
 import { useStore } from "@/components/providers/store-provider"
 import { Button } from "@/components/ui/button"
 
 export default function ComparePage() {
   const { compare, ready, removeCompare, clearCompare } = useStore()
-
+  const { products } = useCatalog()
+  
   const items = ready
     ? products.filter((p) => compare.includes(p.id))
     : []
