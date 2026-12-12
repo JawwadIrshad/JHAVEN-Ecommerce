@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Bot, Send, Sparkles, X } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
+import { useCatalog } from "@/components/providers/catalog-provider"
 import { getAssistantResponse, SUGGESTED_PROMPTS, type ChatMessage } from "@/services/aiService"
 import { useStore } from "@/components/providers/store-provider"
 import { Button } from "@/components/ui/button"
@@ -16,6 +17,7 @@ const welcome: ChatMessage = {
 
 export function AiAssistant() {
   const { assistantOpen, openAssistant, closeAssistant } = useStore()
+  const { products, categories } = useCatalog()
   const [messages, setMessages] = useState<ChatMessage[]>([welcome])
   const [input, setInput] = useState("")
   const [loading, setLoading] = useState(false)
@@ -31,7 +33,11 @@ export function AiAssistant() {
     setInput("")
     setLoading(true)
     try {
-      const result = await getAssistantResponse(prompt)
+      const result = await getAssistantResponse(
+      prompt,
+      products,
+      categories,
+    )
       setMessages((m) => [...m, { id: crypto.randomUUID(), role: "assistant", content: result.content, products: result.products }])
     } finally { setLoading(false) }
   }

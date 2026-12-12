@@ -1,12 +1,13 @@
+"use client"
 import Link from "next/link"
 import { Zap } from "lucide-react"
 
 // import { Zap, Twitter, Instagram, Facebook, Youtube } from "lucide-react"
-import { categories } from "@/data/categories"
+import { useCatalog } from "@/components/providers/catalog-provider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-const shopLinks = categories.slice(0, 6)
+
 
 const help = [
   { label: "How JHAVEN works", href: "/products" },
@@ -23,6 +24,8 @@ const company = [
 ]
 
 export function Footer() {
+  const { categories } = useCatalog()
+  const shopLinks = categories.slice(0, 6)
   return (
     <footer className="mt-20 border-t border-border bg-card">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">

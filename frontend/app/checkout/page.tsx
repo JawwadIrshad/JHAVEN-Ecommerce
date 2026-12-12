@@ -9,12 +9,14 @@ import { ArrowLeft, ShoppingBag, Truck, ShieldCheck } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { useStore } from "@/components/providers/store-provider"
-import { getProductById, lowestOffer } from "@/data/products"
+import { lowestOffer } from "@/data/products"
+import { useCatalog } from "@/components/providers/catalog-provider"
 import { formatPrice } from "@/lib/utils"
 
 export default function CheckoutPage() {
   const router = useRouter()
   const { cart } = useStore()
+  const { products } = useCatalog()
 
   const [customer, setCustomer] = useState({
   name: "",
@@ -32,17 +34,18 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false)
 
   const cartProducts = cart
-    .map((item) => {
-      const product = getProductById(item.productId)
-      if (!product) return null
+  .map((item) => {
+    const product = products.find((p) => p.id === item.productId)
 
-      return {
-        ...item,
-        product,
-       price: lowestOffer(product)?.price ?? product.price,
-      }
-    })
-    .filter((item) => item !== null)
+    if (!product) return null
+
+    return {
+      ...item,
+      product,
+      price: lowestOffer(product)?.price ?? product.price,
+    }
+  })
+  .filter((item) => item !== null)
 
   const subtotal = cartProducts.reduce(
     (total, item) => total + item.price * item.quantity,
