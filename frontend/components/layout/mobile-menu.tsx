@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { Menu } from "lucide-react"
-import { categories } from "@/data/categories"
+import { useCatalog } from "@/components/providers/catalog-provider"
 import { CategoryIcon } from "@/components/category-icon"
 import { Button } from "@/components/ui/button"
 import {
@@ -23,6 +23,7 @@ import {
 export function MobileMenu() {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
+  const { categories } = useCatalog()
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>

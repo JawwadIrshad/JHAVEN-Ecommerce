@@ -2,10 +2,11 @@
 
 import Link from "next/link"
 import { motion } from "motion/react"
-import { categories } from "@/data/categories"
+import { useCatalog } from "@/components/providers/catalog-provider"
 import { CategoryIcon } from "@/components/category-icon"
 
 export function MegaMenu({ onNavigate }: { onNavigate?: () => void }) {
+  const { categories } = useCatalog()
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}

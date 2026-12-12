@@ -6,6 +6,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { Search, X, TrendingUp } from "lucide-react"
 import { products, getTrending } from "@/data/products"
+import { useCatalog } from "@/components/providers/catalog-provider"
 import { formatPrice } from "@/lib/format"
 import { lowestOffer } from "@/data/products"
 import { Button } from "@/components/ui/button"
@@ -18,6 +19,7 @@ export function SearchDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const router = useRouter()
+  const { products } = useCatalog()
   const [q, setQ] = useState("")
 
   useEffect(() => {
@@ -40,15 +42,22 @@ export function SearchDialog({
 
   const results = useMemo(() => {
     const term = q.trim().toLowerCase()
+
     if (!term) return []
+
     return products
       .filter((p) =>
-        `${p.name} ${p.brand} ${p.subcategory}`.toLowerCase().includes(term),
+        `${p.name} ${p.brand} ${p.subcategory}`
+          .toLowerCase()
+          .includes(term)
       )
       .slice(0, 6)
-  }, [q])
+  }, [products, q])
 
-  const trending = useMemo(() => getTrending().slice(0, 4), [])
+  const trending = useMemo(
+    () => products.filter((p) => p.trending).slice(0, 4),
+    [products]
+  )
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -74,7 +83,7 @@ export function SearchDialog({
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search demo products, brands and categories..."
+            placeholder="Search products, brands and categories..."
             className="h-14 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
             aria-label="Search products"
           />
