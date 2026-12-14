@@ -1,378 +1,373 @@
-# JHAVEN
+# JHAVEN Ecommerce
 
-### Discover Smarter. Compare Better. Shop Anywhere.
+**A modern product discovery and price comparison platform with an AI-powered shopping assistant.**
 
-JHAVEN is a modern, AI-ready **affiliate e-commerce marketplace** designed to make product discovery, comparison, and shopping more interactive.
+JHAVEN Ecommerce is a full-stack ecommerce platform designed to help customers discover products, compare prices from different stores, explore product details, manage shopping lists, and find relevant deals in one place.
 
-Instead of operating as a traditional online store, JHAVEN brings products and offers from multiple marketplaces into one discovery experience. Users can explore products, compare specifications and prices, receive intelligent shopping assistance, and continue their purchase through external affiliate retailers.
-
-> **Status:** Active Development / Prototype
-
-----
-
-## ✨ Overview
-
-Online shoppers often move between multiple marketplaces to compare products, specifications, prices, and deals.
-
-**JHAVEN is designed to simplify that journey.**
-
-The platform provides a centralized shopping experience where users can:
-
-- Discover products across multiple categories
-- Explore detailed product information
-- Compare specifications and offers
-- Search and filter products
-- Save products to a wishlist
-- Compare multiple products
-- Interact with an AI Shopping Assistant
-- Explore supported products through interactive 3D experience
-- Continue purchases through external affiliate retailers
-
-JHAVEN is built with scalability in mind so the current demo catalog can later be replaced with real affiliate APIs, product feeds, databases, and AI services.
-
-----
-
-## 🚀 Key Features
-
-### 🛍️ Scalable Product Marketplace
-
-JHAVEN supports a reusable product architecture designed for large catalogs.
-
-Current categories include:
-
-- Electronics
-- Fashion
-- Home & Living
-- Beauty & Personal Care
-- Sports & Fitness
-- Gaming
-- Kids & Toys
-- Automotive
-- Pet Supplies
-- Books & Stationery
-- Tools & DIY
-- Gifts & Lifestyle
-
-Categories, subcategories, products, specifications, images, and affiliate offers can be expanded without redesigning the application.
+The project combines a Next.js frontend, FastAPI backend, and PostgreSQL database. It is being developed with a focus on a clean user experience, scalable architecture, and future ecommerce automation.
 
 ---
 
-### 🧊 Interactive Product Experience
+## Table of Contents
 
-Product pages are designed as modern digital showrooms rather than basic product listings.
-
-Depending on available product assets, JHAVEN can support:
-
-- Interactive product presentation
-- 360° product rotation
-- Mouse and touch interaction
-- Zoom controls
-- Auto rotation
-- `.glb` / `.gltf` 3D models
-- Image-based interactive fallback
-- Product galleries
-- Specifications
-- Features
-- Ratings
-- Related products
-
-The architecture is designed so products without 3D models still have a polished visual experience.
-
-----
-
-### 🤖 JHAVEN AI Shopping Assistant
-
-JHAVEN includes an AI-ready shopping assistant interface designed to help users with questions such as:
-
-> "What is the best laptop for programming?"
-
-> "Show me gaming headphones under $100."
-
-> "Compare these two smartphones."
-
-> "Which product has better specifications?"
-
-> "Show me a cheaper alternative."
-
-The current prototype can operate with local/demo responses without requiring a paid AI provider.
-
-The AI layer is intentionally separated from the chat interface so it can later integrate with services such as:
-
-- OpenAI
-- Google Gemini
-- Groq
-- Anthropic
-- Custom AI/LLM APIs
-
-This allows the AI provider to change without rebuilding the shopping interface.
+- [Project Overview](#project-overview)
+- [Key Features](#key-features)
+- [Technology Stack](#technology-stack)
+- [Project Architecture](#project-architecture)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Environment Configuration](#environment-configuration)
+- [Database Setup](#database-setup)
+- [API Reference](#api-reference)
+- [Current Implementation Status](#current-implementation-status)
+- [Development Roadmap](#development-roadmap)
+- [Security](#security)
+- [Contributing](#contributing)
+- [License](#license)
 
 ---
 
-### 🔎 Search & Product Discovery
+## Project Overview
 
-The marketplace architecture supports product discovery through:
+Online shoppers often need to visit multiple websites to compare product prices, check availability, and find the best deals.
 
-- Keyword search
-- Categories
-- Subcategories
-- Brands
-- Price ranges
-- Ratings
-- Discounts
-- Affiliate stores
-- Sorting and filtering
+JHAVEN aims to simplify this process by bringing product discovery, store offers, price comparison, and shopping tools into a single platform.
 
-The frontend is structured so these capabilities can later operate against much larger server-side product catalogs.
+### Main Goals
 
----
-
-### ⚖️ Product Comparison
-
-Users can compare selected products across information such as:
-
-- Price
-- Brand
-- Rating
-- Key specifications
-- Product features
-- Available retailer offers
-
-This helps users make purchasing decisions without repeatedly switching between product pages.
+- Provide a user-friendly shopping experience.
+- Make product and store-offer comparisons easier.
+- Maintain a centralized product catalog.
+- Provide an AI-powered shopping assistant.
+- Support customer accounts and shopping data.
+- Build a foundation for future dropshipping and ecommerce automation.
 
 ---
 
-### ❤️ Wishlist
+## Key Features
 
-Products can be saved to a lightweight wishlist for later review.
+### Product Catalog
+- Centralized product catalog backed by PostgreSQL.
+- Product categories and subcategories.
+- Product descriptions, specifications, features, and images.
+- Product ratings and review-count fields.
+- Featured, trending, best-selling, and new-arrival product flags.
+- Product search and filtering.
+- Product detail pages.
 
-The prototype uses client-side state and can later be migrated to persistent user accounts and database storage.
+### Price Comparison
+- Display multiple store offers for products.
+- Compare available prices.
+- Identify the lowest available listed offer.
+- View store deals through offer links.
 
----
+### Shopping Experience
+- Add products to cart.
+- Update product quantities.
+- Remove products from cart.
+- Wishlist functionality.
+- Product comparison list.
+- Checkout interface.
+- Responsive navigation and product browsing.
 
-### 🔗 Affiliate Marketplace Architecture
+### AI Shopping Assistant
+- AI assistant interface.
+- Catalog-aware product recommendations.
+- Product and category information in assistant responses.
+- Foundation for future intelligent shopping recommendations.
 
-JHAVEN does **not** process product payments internally.
+### Customer Accounts
+- User registration.
+- User login.
+- JWT-based authentication.
+- Customer profile endpoints.
+- Password-change functionality.
+- Email verification and password-reset endpoint foundations.
 
-The intended purchasing flow is:
-
-```text
-User
-  ↓
-JHAVEN
-  ↓
-Discover Product
-  ↓
-Compare Specifications & Offers
-  ↓
-Select Retailer
-  ↓
-Affiliate Link
-  ↓
-External Marketplace
-  ↓
-Purchase
-```
-
-A product can contain offers from multiple affiliate partners, making the architecture suitable for marketplaces such as Amazon, AliExpress, Daraz, eBay, and other supported affiliate programs.
-
-Actual affiliate integrations are subject to each retailer/network's program availability, terms, API access, and regional eligibility.
-
----
-
-## 🧩 Product Architecture
-
-Demo products are intentionally separated from presentation components.
-
-A product can follow a structure similar to:
-
-```ts
-{
-  id: "product-id",
-  slug: "product-slug",
-  name: "Product Name",
-  brand: "Brand",
-  category: "Electronics",
-  subcategory: "Laptops",
-
-  price: 999,
-  originalPrice: 1199,
-
-  rating: 4.8,
-  reviewCount: 1250,
-
-  description: "...",
-
-  images: [],
-  model3D: null,
-
-  specifications: {},
-  features: [],
-
-  offers: [
-    {
-      store: "Retailer",
-      price: 999,
-      affiliateUrl: "AFFILIATE_URL"
-    }
-  ]
-}
-```
-
-This makes demo products easy to:
-
-- Add
-- Edit
-- Remove
-- Replace
-- Import from another source
-
-without rebuilding the user interface.
+### Backend and Database
+- FastAPI REST API.
+- PostgreSQL database hosted on Neon.
+- SQLAlchemy asynchronous database operations.
+- Alembic database migrations.
+- Product and category management.
+- Customer address management.
+- Cart API for authenticated users.
 
 ---
 
-## 🔌 Designed for Future Integrations
+## Technology Stack
 
-The current demo data layer can eventually be replaced by:
-
-```text
-Local Demo Data
-       ↓
-Product Service / Data Layer
-       ↓
-────────────────────────────
-│ REST API                 │
-│ Affiliate API            │
-│ Product Feed             │
-│ PostgreSQL               │
-│ JSON / CSV               │
-│ Custom Backend           │
-────────────────────────────
-       ↓
-JHAVEN UI
-```
-
-The same principle is used for AI integrations.
-
-```text
-AI Chat Interface
-       ↓
-AI Service Layer
-       ↓
-OpenAI / Gemini / Groq / Anthropic / Custom API
-```
-
----
-
-## 📱 Responsive Experience
-
-JHAVEN is designed for:
-
-- 🖥️ Desktop
-- 💻 Laptop
-- 📱 Tablet
-- 📲 Mobile
-
-The interface adapts navigation, product grids, filters, product presentation, and AI chat interactions according to available screen space.
-
-Mobile experiences prioritize touch interaction and lightweight animations.
-
----
-
-## ⚡ Performance Strategy
-
-Because JHAVEN is intended to eventually support a much larger catalog, performance is considered from the beginning.
-
-The architecture supports:
-
-- Next.js image optimization
-- Lazy-loaded assets
-- Dynamic imports
-- Lazy-loaded 3D components
-- Loading states and skeletons
-- Reusable UI components
-- Lightweight mobile animations
-- Reduced-motion accessibility
-- Conditional loading of expensive 3D functionality
-
----
-
-## 🛠️ Technology Stack
-
-| Technology | Purpose |
+| Layer | Technologies |
 |---|---|
-| **Next.js** | Application framework |
-| **React** | Component architecture |
-| **TypeScript** | Type-safe development |
-| **Tailwind CSS** | Responsive styling |
-| **Framer Motion** | UI animations |
-| **Three.js** | 3D rendering |
-| **React Three Fiber** | React-based 3D experiences |
-| **Lucide** | Interface icons |
+| Frontend | Next.js 16, React 19 |
+| Language | TypeScript, Python |
+| Styling | Tailwind CSS |
+| Backend | FastAPI |
+| Database | PostgreSQL (Neon) |
+| ORM | SQLAlchemy |
+| Migrations | Alembic |
+| Validation | Pydantic |
+| Authentication | JWT |
+| Database Driver | asyncpg |
+| Package Manager | npm |
+| Version Control | Git and GitHub |
+| Development Environment | GitHub Codespaces |
 
 ---
 
-## 🏗️ Architecture
+## Project Architecture
 
-```text
-JHAVEN
-│
-├── app/
-│   ├── products/
-│   ├── product/
-│   ├── wishlist/
-│   └── compare/
-│
-├── components/
-│   ├── ai/
-│   ├── layout/
-│   ├── products/
-│   └── ui/
-│
-├── data/
-│   ├── products
-│   └── categories
-│
-├── services/
-│   └── AI / integration services
-│
-└── public/
-    ├── images/
-    └── 3D assets
+JHAVEN follows a separated frontend and backend architecture.
+
+```mermaid
+flowchart TD
+    A[Customer] --> B[Next.js Frontend]
+    B --> C[Catalog Provider]
+    B --> D[Shopping Interface]
+    B --> E[AI Shopping Assistant]
+    B --> F[FastAPI REST API]
+    F --> G[Authentication]
+    F --> H[Product and Category APIs]
+    F --> I[Cart and Address APIs]
+    G --> J[SQLAlchemy]
+    H --> J
+    I --> J
+    J --> K[(Neon PostgreSQL)]
 ```
 
-> The exact directory structure may evolve as development continues.
+### Frontend
+
+The frontend is responsible for:
+- Rendering the user interface.
+- Displaying products and categories.
+- Managing shopping interactions.
+- Communicating with the backend API.
+- Providing catalog-aware assistant functionality.
+
+### Backend
+
+The backend is responsible for:
+- Authentication and authorization.
+- Product and category management.
+- Customer addresses.
+- Shopping cart API.
+- Database operations and validation.
+
+### Database
+
+Neon PostgreSQL stores application data, including:
+- Users and sessions.
+- Products and categories.
+- Customer addresses.
+- Shopping carts and cart items.
+- Authentication-related tokens.
 
 ---
 
-## 💻 Getting Started
+## Project Structure
+
+```text
+JHAVEN-Ecommerce/
+│
+├── frontend/
+│   ├── app/
+│   │   ├── cart/
+│   │   ├── checkout/
+│   │   ├── compare/
+│   │   ├── product/
+│   │   ├── products/
+│   │   ├── wishlist/
+│   │   ├── layout.tsx
+│   │   └── page.tsx
+│   │
+│   ├── components/
+│   │   ├── assistant/
+│   │   ├── layout/
+│   │   ├── product/
+│   │   └── providers/
+│   │
+│   ├── data/
+│   │   └── products.ts
+│   │
+│   ├── lib/
+│   │   ├── api.ts
+│   │   ├── product-mapper.ts
+│   │   └── types.ts
+│   │
+│   ├── services/
+│   │   └── aiService.ts
+│   │
+│   ├── public/
+│   ├── package.json
+│   └── .env.local
+│
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   │   └── v1/
+│   │   │       └── endpoints/
+│   │   │           ├── addresses.py
+│   │   │           ├── auth.py
+│   │   │           ├── cart.py
+│   │   │           ├── categories.py
+│   │   │           └── products.py
+│   │   │
+│   │   ├── core/
+│   │   ├── data/
+│   │   │   └── demo_catalog.json
+│   │   ├── db/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   └── main.py
+│   │
+│   ├── alembic/
+│   ├── scripts/
+│   │   └── seed_demo_products.py
+│   ├── requirements.txt
+│   ├── alembic.ini
+│   └── .env
+│
+└── README.md
+```
+
+*The structure above highlights the main application directories; additional configuration and support files may exist.*
+
+---
+
+## Getting Started
 
 ### Prerequisites
 
-Make sure you have installed:
+Install the following before running the project:
 
-- Node.js
-- npm
-- Git
+- Node.js and npm.
+- Python 3.14 or a compatible Python version supported by the backend dependencies.
+- PostgreSQL database or a Neon PostgreSQL account.
+- Git.
 
-### 1. Clone the repository
-
-```bash
-git clone YOUR_REPOSITORY_URL
-```
-
-### 2. Enter the project
+### 1. Clone the Repository
 
 ```bash
-cd jhaven
+git clone https://github.com/JawwadIrshad/JHAVEN-Ecommerce.git
+cd JHAVEN-Ecommerce
 ```
 
-### 3. Install dependencies
+### 2. Configure the Backend
+
+```bash
+cd backend
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Activate it.
+
+**Linux / macOS / GitHub Codespaces:**
+
+```bash
+source .venv/bin/activate
+```
+
+**Windows PowerShell:**
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Create the backend environment file:
+
+```bash
+cp .env.example .env
+```
+
+If an example environment file is not present, create `.env` manually using the configuration required by `app/core/config.py`.
+
+### 3. Configure the Frontend
+
+Open another terminal:
+
+```bash
+cd frontend
+```
+
+Install dependencies:
 
 ```bash
 npm install
 ```
 
-### 4. Start the development server
+Create the frontend environment file:
+
+```bash
+touch .env.local
+```
+
+Add the backend API URL:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+For GitHub Codespaces, replace the URL with the forwarded backend port URL.
+
+### 4. Run Database Migrations
+
+From the backend directory:
+
+```bash
+cd backend
+source .venv/bin/activate
+alembic upgrade head
+```
+
+Make sure the backend `.env` contains the correct dedicated PostgreSQL connection string before running migrations.
+
+### 5. Seed Demo Products
+
+The repository includes a demo catalog containing 16 products and 12 categories.
+
+Run:
+
+```bash
+python scripts/seed_demo_products.py
+```
+
+The seeder checks existing product identifiers before inserting records. It is designed to avoid overwriting existing database products.
+
+### 6. Start the Backend
+
+From the backend directory:
+
+```bash
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Backend API:
+
+```text
+http://localhost:8000
+```
+
+API documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+### 7. Start the Frontend
+
+From the frontend directory:
 
 ```bash
 npm run dev
@@ -384,135 +379,278 @@ Open:
 http://localhost:3000
 ```
 
-### 5. Production build
-
-```bash
-npm run build
-```
-
-Then:
-
-```bash
-npm start
-```
-
 ---
 
-## 🧪 Demo Data
+## Environment Configuration
 
-The current products, prices, ratings, retailer offers, reviews, and other marketplace information may contain **sample/demo data used for development and UI demonstration**.
-
-They should not be interpreted as live retailer pricing or availability.
-
-This makes it possible to demonstrate JHAVEN without requiring production affiliate integrations during early development.
-
----
-
-## 🗺️ Roadmap
-
-### Phase 1 — Marketplace Foundation
-
-- [x] Responsive marketplace interface
-- [x] Category architecture
-- [x] Reusable product system
-- [x] Product detail experience
-- [x] Search/filter foundation
-- [x] Wishlist
-- [x] Product comparison
-- [x] AI Assistant interface
-- [x] Affiliate offer architecture
-
-### Phase 2 — Real Data
-
-- [ ] Database integration
-- [ ] Affiliate product feeds
-- [ ] Live product pricing
-- [ ] Product availability synchronization
-- [ ] Server-side search
-- [ ] Large catalog optimization
-
-### Phase 3 — Intelligence
-
-- [ ] Production AI provider integration
-- [ ] Catalog-aware AI recommendations
-- [ ] Natural-language product search
-- [ ] AI-assisted comparisons
-- [ ] Personalized recommendations
-
-### Phase 4 — Scale
-
-- [ ] User accounts
-- [ ] Persistent wishlists
-- [ ] Price tracking
-- [ ] Price-drop notifications
-- [ ] Product recommendation engine
-- [ ] Analytics
-- [ ] SEO expansion
-
----
-
-## 🔐 Security & Production Considerations
-
-Production API credentials must never be exposed in client-side code.
-
-Future affiliate and AI integrations should use secure server-side API routes and environment variables.
-
-Example:
+### Frontend: `frontend/.env.local`
 
 ```env
-AI_API_KEY=your_server_side_key
+NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-`.env` files containing credentials should never be committed to the repository.
+For Codespaces, use the forwarded backend port URL instead.
+
+### Backend: `backend/.env`
+
+The backend environment must contain the database connection string and the security/configuration values required by the application settings.
+
+Example placeholders:
+
+```env
+DATABASE_URL=your_dedicated_postgresql_connection_string
+SECRET_KEY=your_secure_random_secret
+```
+
+Use the exact environment variable names defined in `backend/app/core/config.py`. Other settings may also be required.
+
+**Important:**
+- Never commit `.env` or `.env.local`.
+- Never publish database credentials, API keys, or JWT secrets.
+- Use a dedicated JHAVEN database.
+- Do not reuse credentials from unrelated projects.
 
 ---
 
-## 🤝 Contributing
+## Database Setup
 
-JHAVEN is currently under active development.
+JHAVEN uses PostgreSQL through Neon.
 
-Contributions, suggestions, bug reports, and architectural improvements are welcome.
+The current database contains:
 
-If contributing:
+| Data | Current Count |
+|---|---:|
+| Demo products | 16 |
+| Categories | 12 |
+| Total products | 17 |
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test the application
-5. Submit a pull request
+The total product count includes one pre-existing database product in addition to the 16 seeded demo products.
+
+### Database Models
+
+The implemented backend models include:
+
+- User
+- UserSession
+- Product
+- Category
+- Address
+- ShoppingCart
+- CartItem
+- EmailVerificationToken
+- PasswordResetToken
+
+Database schema changes are managed through Alembic.
+
+Run migrations:
+
+```bash
+alembic upgrade head
+```
+
+Check the current migration:
+
+```bash
+alembic current
+```
 
 ---
 
-## ⚖️ Affiliate Disclosure
+## API Reference
 
-Some links on JHAVEN may be affiliate links.
+The backend API uses the `/api/v1` prefix.
 
-JHAVEN may earn a commission when a user purchases through an eligible affiliate link, at no additional cost to the customer.
+### Health
 
-Affiliate relationships, commissions, product availability, and tracking are governed by the respective affiliate networks and retailers.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Check backend health |
+
+### Authentication
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/auth/register` | Register a customer |
+| POST | `/api/v1/auth/login` | Authenticate a customer |
+| GET | `/api/v1/auth/me` | Get current customer |
+| PATCH | `/api/v1/auth/me` | Update customer profile |
+| POST | `/api/v1/auth/change-password` | Change password |
+
+Additional email-verification and password-reset endpoints are implemented in the authentication module.
+
+### Products
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/products/` | List products |
+| GET | `/api/v1/products/{product_id}` | Get product details |
+| POST | `/api/v1/products/` | Create product |
+| PATCH | `/api/v1/products/{product_id}` | Update product |
+| DELETE | `/api/v1/products/{product_id}` | Delete product |
+
+### Categories
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/categories/` | List categories |
+| GET | `/api/v1/categories/{category_id}` | Get category |
+| POST | `/api/v1/categories/` | Create category |
+| PATCH | `/api/v1/categories/{category_id}` | Update category |
+| DELETE | `/api/v1/categories/{category_id}` | Delete category |
+
+### Shopping Cart
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/cart/` | Get customer cart |
+| POST | `/api/v1/cart/items` | Add cart item |
+| PATCH | `/api/v1/cart/items/{item_id}` | Update item quantity |
+| DELETE | `/api/v1/cart/items/{item_id}` | Remove cart item |
+| DELETE | `/api/v1/cart/` | Clear cart |
+
+### Customer Addresses
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/addresses` | List customer addresses |
+| POST | `/api/v1/addresses` | Create address |
+| GET | `/api/v1/addresses/{address_id}` | Get address |
+| PATCH | `/api/v1/addresses/{address_id}` | Update address |
+| DELETE | `/api/v1/addresses/{address_id}` | Delete address |
+| POST | `/api/v1/addresses/{address_id}/default` | Set default address |
+
+For complete request schemas and responses, run the backend and visit `/docs`.
 
 ---
 
-## 📄 License
+## Current Implementation Status
 
-Add the appropriate project license before production or public distribution.
+JHAVEN is actively under development. The following table distinguishes implemented functionality from work that remains.
+
+| Module | Status |
+|---|---|
+| Next.js frontend | Implemented |
+| Responsive product browsing | Implemented |
+| Product details | Implemented |
+| Backend product catalog | Implemented |
+| Category API | Implemented |
+| Neon PostgreSQL connection | Implemented |
+| Alembic migrations | Implemented |
+| Demo catalog seeding | Implemented |
+| Catalog API integration | Implemented |
+| AI assistant catalog integration | Implemented |
+| Customer registration and login API | Implemented |
+| JWT authentication backend | Implemented |
+| Customer address API | Implemented |
+| Cart API | Implemented |
+| Frontend cart | Implemented with local storage |
+| Frontend wishlist | Implemented with local storage |
+| Frontend compare list | Implemented with local storage |
+| Frontend authentication integration | Pending |
+| Persistent frontend cart synchronization | Pending |
+| Persistent wishlist API | Planned |
+| Persistent compare API | Planned |
+| Orders and order items | Planned |
+| Checkout and order processing | Planned |
+| Payment gateway | Planned |
+| Admin dashboard | Planned |
+| Email delivery integration | Pending |
+| Automated backend/frontend tests | Pending |
+| Production deployment | Pending |
 
 ---
 
-## 🌟 Vision
+## Development Roadmap
 
-JHAVEN is being developed around a simple idea:
+### Phase 1 — Core Platform
+- [x] Frontend foundation.
+- [x] Backend foundation.
+- [x] PostgreSQL database connection.
+- [x] Product and category APIs.
+- [x] Demo catalog migration and seeding.
+- [x] Frontend catalog integration.
 
-> **Product discovery should be intelligent, visual, and effortless.**
+### Phase 2 — Customer Experience
+- [x] Product search and browsing.
+- [x] Product details.
+- [x] Shopping cart interface.
+- [x] Wishlist interface.
+- [x] Compare products interface.
+- [x] AI shopping assistant integration.
+- [ ] Complete customer authentication integration.
+- [ ] Synchronize guest and authenticated carts.
+- [ ] Persistent wishlist and compare functionality.
 
-The long-term vision is to combine **e-commerce discovery, product comparison, interactive 3D experiences, affiliate marketplaces, and AI-assisted shopping** into a single scalable platform.
+### Phase 3 — Ecommerce Operations
+- [ ] Order and order-item management.
+- [ ] Checkout and order processing.
+- [ ] Payment gateway integration.
+- [ ] Order history.
+- [ ] Customer notifications.
+- [ ] Email verification and password-reset delivery.
+
+### Phase 4 — Administration and Automation
+- [ ] Admin dashboard.
+- [ ] Product and inventory management.
+- [ ] Store and offer management.
+- [ ] Automated product data collection.
+- [ ] Product price monitoring.
+- [ ] Dropshipping integrations.
+- [ ] AI-assisted product recommendations.
+
+### Phase 5 — Production Readiness
+- [ ] Backend and frontend automated testing.
+- [ ] Security hardening.
+- [ ] Logging and monitoring.
+- [ ] Performance optimization.
+- [ ] Production deployment.
+- [ ] Documentation improvements.
 
 ---
 
-<p align="center">
-  <strong>JHAVEN</strong><br/>
-  Discover Smarter • Compare Better • Shop Anywhere
-</p>
+## Security
 
+Security considerations for the project include:
 
+- Password hashing.
+- JWT-based authentication.
+- Protected customer endpoints.
+- Environment-based configuration.
+- Database credentials kept outside source control.
+- Input validation using Pydantic.
+- Cross-origin request configuration.
 
+Further security testing and production hardening are part of the development roadmap.
+
+---
+
+## Contributing
+
+Contributions and suggestions are welcome.
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Make your changes.
+4. Test your changes.
+5. Submit a pull request with a clear description.
+
+For major changes, open an issue first to discuss the proposed implementation.
+
+---
+
+## License
+
+No license has been specified yet. All rights and reuse permissions should be considered reserved until a license is added to the repository.
+
+---
+
+## Project Information
+
+**Project:** JHAVEN Ecommerce  
+**Repository:** [GitHub - JHAVEN Ecommerce](https://github.com/JawwadIrshad/JHAVEN-Ecommerce)  
+**Backend:** FastAPI  
+**Frontend:** Next.js  
+**Database:** Neon PostgreSQL  
+**Development Environment:** GitHub Codespaces
+
+**Built to make online product discovery and price comparison simpler.**
