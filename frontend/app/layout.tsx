@@ -4,6 +4,7 @@ import { Inter, Space_Grotesk } from 'next/font/google'
 import { ThemeProvider } from '@/components/providers/theme-provider'
 import { StoreProvider } from '@/components/providers/store-provider'
 import { SiteChrome } from '@/components/layout/site-chrome'
+import { CartSync } from '@/components/providers/cart-sync'
 import { AuthProvider } from '@/components/providers/auth-provider'
 import { CatalogProvider } from '@/components/providers/catalog-provider'
 import './globals.css'
@@ -61,9 +62,10 @@ export default function RootLayout({
       <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
         <AuthProvider>
           <StoreProvider>
-            <CatalogProvider>
-              <SiteChrome>{children}</SiteChrome>
-            </CatalogProvider>
+          <CatalogProvider>
+            <CartSync />
+            <SiteChrome>{children}</SiteChrome>
+          </CatalogProvider>
           </StoreProvider>
         </AuthProvider>
       </ThemeProvider>

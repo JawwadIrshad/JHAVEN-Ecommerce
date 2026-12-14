@@ -26,6 +26,7 @@ addToCart: (productId: string, quantity?: number) => void
 removeFromCart: (productId: string) => void
 updateCartQuantity: (productId: string, quantity: number) => void
 clearCart: () => void
+replaceCart: (items: CartItem[]) => void
 
   wishlist: string[]
   compare: string[]
@@ -177,6 +178,9 @@ const updateCartQuantity = useCallback(
 )
 
 const clearCart = useCallback(() => setCart([]), [])
+const replaceCart = useCallback((items: CartItem[]) => {
+  setCart(items)
+}, [])
 
 
   const value = useMemo<StoreContextValue>(
@@ -187,6 +191,7 @@ const clearCart = useCallback(() => setCart([]), [])
       addToCart,
       removeFromCart,
       updateCartQuantity,
+      replaceCart,
       clearCart,
       isWishlisted: (id) => wishlist.includes(id),
       isComparing: (id) => compare.includes(id),
@@ -218,6 +223,7 @@ const clearCart = useCallback(() => setCart([]), [])
       openAssistant,
       closeAssistant,
       ready,
+      replaceCart,
     ],
   )
 

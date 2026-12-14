@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { ChevronDown, Search, Heart, GitCompareArrows, Sparkles, Zap, ShoppingCart,ArrowLeft,ArrowRight } from "lucide-react"
+import { ChevronDown, Search, Heart, GitCompareArrows, Sparkles, Zap, ShoppingCart,ArrowLeft,ArrowRight ,UserRound} from "lucide-react"
 import { motion, AnimatePresence } from "motion/react"
+import { useAuth } from "@/components/providers/auth-provider"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -20,6 +21,7 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const { wishlist, compare, cart, openAssistant } = useStore()
+  const { user, authenticated, loading } = useAuth()
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -182,6 +184,18 @@ export function Navbar() {
           </Link>
         </Button>
 
+        <Button
+          asChild
+          variant="ghost"
+          size="icon"
+          className="rounded-full"
+          aria-label="My Account"
+          title={authenticated ? "My Account" : "Login"}
+        >
+          <Link href={authenticated ? "/account" : "/login"}>
+            <UserRound className="size-5" />
+          </Link>
+        </Button>
 
             <ThemeToggle />
           </div>

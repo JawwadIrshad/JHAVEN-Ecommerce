@@ -16,6 +16,7 @@ from app.schemas.cart import (
     CartItemResponse,
     CartItemUpdate,
     CartResponse,
+    CartSyncRequest,
 )
 
 router = APIRouter(prefix="/cart", tags=["Shopping Cart"])
@@ -265,3 +266,67 @@ async def clear_cart(
         await db.commit()
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/sync", response_model=CartResponse)
+async def sync_cart(
+    sync_data: CartSyncRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Replace the authenticated user's cart with the supplied
+    absolute quantities. Repeating the same request is safe.
+    """
+
+    cart = await get_or_create_user_cart(db, current_user.id)
+
+    product_ids = [item.product_id for item in sync_data.items]
+
+    products = {}
+
+    if product_ids:
+        result = await db.execute(
+            select(Product).where(Product.id.in_(product_ids))
+        )
+        products = {
+            product.id: product
+            for product in result.scalars().all()
+        }
+
+    # Validate everything before changing the existing cart.
+    for item in sync_data.items:
+        product = products.get(item.product_id)
+
+        if product is None or not product.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="One or more products are unavailable.",
+            )
+
+        if item.quantity > product.stock_quantity:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Only {product.stock_quantity} units of "
+                       f"{product.name} are available.",
+            )
+
+    # Replace existing cart items with the requested quantities.
+    await db.execute(
+        delete(CartItem).where(CartItem.cart_id == cart.id)
+    )
+
+    for item in sync_data.items:
+        db.add(
+            CartItem(
+                cart_id=cart.id,
+                product_id=item.product_id,
+                quantity=item.quantity,
+            )
+        )
+
+    await db.commit()
+
+    updated_cart = await get_user_cart(db, current_user.id)
+
+    return build_cart_response(updated_cart)
