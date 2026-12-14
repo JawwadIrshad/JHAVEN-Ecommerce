@@ -4,6 +4,7 @@ import { Inter, Space_Grotesk } from 'next/font/google'
 import { ThemeProvider } from '@/components/providers/theme-provider'
 import { StoreProvider } from '@/components/providers/store-provider'
 import { SiteChrome } from '@/components/layout/site-chrome'
+import { AuthProvider } from '@/components/providers/auth-provider'
 import { CatalogProvider } from '@/components/providers/catalog-provider'
 import './globals.css'
 
@@ -57,13 +58,15 @@ export default function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable} bg-background`}
     >
       <body className="antialiased">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-        <StoreProvider>
-          <CatalogProvider>
-            <SiteChrome>{children}</SiteChrome>
-          </CatalogProvider>
-        </StoreProvider>
-        </ThemeProvider>
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+        <AuthProvider>
+          <StoreProvider>
+            <CatalogProvider>
+              <SiteChrome>{children}</SiteChrome>
+            </CatalogProvider>
+          </StoreProvider>
+        </AuthProvider>
+      </ThemeProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
