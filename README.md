@@ -6,7 +6,7 @@ JHAVEN Ecommerce is a full-stack ecommerce platform designed to help customers d
 
 The project combines a Next.js frontend, FastAPI backend, and PostgreSQL database. It is being developed with a focus on a clean user experience, scalable architecture, and future ecommerce automation.
 
----
+----
 
 ## Table of Contents
 
